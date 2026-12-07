@@ -1,17 +1,53 @@
 what is the difference between eager Loading, Explicit Loading and Lazy loading?
+    - Eager Loading means we load all the related table data at same time using .Include. It will map all
+    the data from related tables and provide one single data.
+    - lazy Loading is when we load first table data at start and then after we load related table data.
+    for this this we need ef core proxies library. just do for each and load other table data.
+    - Explicit Loading 
 How does EF Core handle cascade delete behavior?
 What are shadow properties in EF Core?
 How does EF Core handle concurrency conflicts?
+    Use RowVersion column in Entity, handle DbUpdateConcurrencyException -> throw wrror or just update
 What is the purpose of AsSplitQuery?
+
 How does EF Core translate LINQ expressions into SQL?
 What are global query filters and when are they used?
+
 What are owned types in EF Core?
+
 How do you execute raw SQL queries in EF core?
 How do you optimize EF Core queries for high-traffic read workloads?
+    indexing on most used columns for filtering 
+    .where use it first 
+    .select // only need few column data 
+    use Async method only 
+    .AsNoTracking()
+    Skip() and Take() to limit records.
+    ToListAsync() for asynchronous database access.
+
+    return await _context.MockTests
+        .AsNoTracking()
+        .Where(m => m.ExamId == examId && m.IsActive)
+        .OrderByDescending(m => m.CreatedAt)
+        .Skip((page - 1) * pageSize)
+        .Take(pageSize)
+        .Select(m => new MockTestDto
+        {
+            Id = m.Id,
+            Name = m.Name,
+            TotalQuestions = m.TotalQuestions,
+            DurationMinutes = m.DurationMinutes
+        })
+        .ToListAsync();
+
 How do compiled queries improve performance In EF core?
 volatile How do you implement soft delete in ef core! Interlocked
+    Use IsDeleted bool and Global query filter to get only active user.
+
 what is the difference between table per-Hierarchy, Table-per-Type and Table-per-Concrete-Type inheritance ?
+
 How do you apply migrations in production?
+
     continue: 
     https://www.youtube.com/watch?v=90_6J5tnwkw
 

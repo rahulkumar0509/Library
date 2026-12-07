@@ -1,0 +1,19 @@
+Dear Hiring Manager,
+
+I am writing to express my interest in the Senior .NET Engineer position. I bring 11 years of experience in software development, specializing in C#, .NET Core, ASP.NET Core, Angular, and Microsoft Azure.
+
+Throughout my career at Caseworthy, Infosys, and Tata Consultancy Services, I have worked on building scalable enterprise applications, developing RESTful APIs, implementing Microservices architectures, and optimizing application performance.
+
+My technical expertise includes .NET 8, ASP.NET Core, Angular, SQL Server, Redis, Azure Functions, Azure Service Bus, Azure Key Vault, Microsoft Entra ID, and Azure API Management. I also have experience with Clean Architecture, SOLID principles, Design Patterns, Docker, and automated unit testing.
+
+Additionally, I have explored Generative AI through a RAG-based Knowledge Hub proof of concept using Azure AI Foundry, pgvector, and Python.
+
+I am passionate about solving complex engineering challenges, building high-performance applications, and contributing to technically strong engineering teams.
+
+I would welcome the opportunity to discuss how my experience and technical skills can contribute to your organization.
+
+Best regards,  
+Rahul Kumar  
++91-9583979148  
+rahul.tcs05@gmail.com  
+LinkedIn: https://linkedin.com/in/rahul-kumar-2242188a/

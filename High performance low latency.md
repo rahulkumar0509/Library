@@ -11,7 +11,6 @@ Target metrics for this design:
 ## 1. High-Level Design (HLD): Cloud Architecture
 
 An OMS handles two distinct workloads: **Hot Write Path** (Order Placement, Validation, Inventory Reservation) and **Read Path** (Order Status, Tracking). We apply **CQRS** and **Event Sourcing** to decouple write throughput from read scaling.
-
 ```
                                 [ Client / Front-End ]
                                           |

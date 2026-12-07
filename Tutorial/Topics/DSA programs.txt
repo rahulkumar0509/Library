@@ -96,6 +96,7 @@ string name = "Rahul Kumar";
     s.Length // 11
 
 2. reverse a string
+-----------------------------------
     char[] arr = s.ToCharArray();
     Array.Reverse(arr);
     new String(arr);
@@ -108,7 +109,7 @@ string name = "Rahul Kumar";
     Console.WriteLine(rev);
 
 3. Array methods:
-
+-----------------------------------
 Array.Sort(arr, (a,b)=>a-b);
 Array.Reverse(arr);
 Array.IndexOf(10);
@@ -116,6 +117,7 @@ Array.BinarySearch(arr, 20)
 Array.Find(arr, num=> num == 30)
 
 4. using System.LINQ
+--------------------------------------
     you can use it on collection.
 
     .Where(x=>x==20)
@@ -129,6 +131,7 @@ Array.Find(arr, num=> num == 30)
     arr.OrderByDescending(num=>num).ToArray() // ascending
 
 5. Dictionary Methods:
+-----------------------------------
     Dictionary<string, string> data = new Dictionary<string, string>();
     Dictionary<string, string> data = new Dictionary<string, string> {
         {"name", "rahul"},
@@ -146,4 +149,29 @@ Array.Find(arr, num=> num == 30)
     data.Clear() // clear all data.
     data.ContainsValue("rahul");
     data.Equals({"name", "rahul"})
-    
+
+6. Stack Methods
+-------------------------------
+var stack = new Stack<int>();
+stack.Pop();
+stack.Push(4);
+stack.Peek();
+
+7. Queue Methods
+-------------------------------
+var que = new Queue<int>();
+que.Enqueue(100); // add 100 at right position.
+que.Dequeue(); // remove and return left item
+que.Count // 1
+que.Contains(100); // true
+que.Clear(); // clear data
+que.ToArray(); // create array with all data of queue.
+
+8. Deque or double ended Queue
+-------------------------------
+here add/remove can be done from both end.
+to accomplish this , we will use array.
+
+int[] deq = new int[10];
+int start = 0; 
+int end = -1;

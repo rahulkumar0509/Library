@@ -163,11 +163,11 @@
         1. Class & Objects
         --------------------
             1. Partial class
-                We can define a class as partial which means we can redefine the same class in different file with different feature and after copilation both classes will be merged together.
+                We can define a class as partial which means we can redefine the same class in different file with different feature and after compilation both classes will be merged together.
                 Use partial keyword to have this.
                 public partial class Dinosaur{
-                    int Legs = {get; set;}
-                    string features = {get; set;}
+                    int Legs {get; set;}
+                    string features {get; set;}
                 }
                 public partial class Dinosaur{
                     int size = {get; set;}
@@ -192,7 +192,7 @@
                     }
                     Best use case is: Singleton object pattern.
 
-                    But we can access private constructor outside if the class using Reflection.
+                    But we can access private constructor outside of the class using Reflection.
 
 
                 2. Static constructor & its uses
@@ -247,6 +247,7 @@
                 can access the class directly without creating an instance of the class.
                 Static class can access the sttic member as we know all the static members are assigned a single instance and would be sharing the same memory location throught the application.
                 It can not access non static member.
+                Memory created in Stack area. 
                 why to use: when we wanted to make sure there is only one state shared in the application. Like global;y available data. 
                 To create a Library or utility you can use satic class so no need to create instance to access any feature.
                 Extension method shoudl be defined as static method so it is accesible at top level class. so you add more methods to the class. 
@@ -267,7 +268,10 @@
         use base keywird to access the parent class. base() // will call base constructor. base.name // will access base class name property.
         In C#, fields are private by default.
             1. Multilevel Inheritance
-            class Fruit{protected string name; public Fruit(){}}
+            class Fruit{
+                protected string name; 
+                public Fruit(){}
+            }
             class Apple: Fruit{
                 public Apple(string n){
                     this.name = n;
@@ -294,6 +298,7 @@
 
             5. Sealed class
                 Sealed class can not be extended further
+                When building public libraries or frameworks, sealing classes prevents consumers from subclassing types that weren't designed for extension. This ensures callers don't break internal state or rely on implementation details you might change later.
 
             6. Methdod hiding:
                 If you use the same method with signature in parent and child class then compiler will hide the parent class method and will ask you to use 'new' keyword in front of method name.
@@ -329,8 +334,10 @@
     3. C# Console application
     --------------------------
         1. ref, In & out operator
-            ref is a pass by reference.
-            In is unidirectional.
+            ref is a pass by reference. ref data can be read and modified by the methods.
+            In is unidirectional. In can only be read and not modify.
+            Out - receiving method must set some data to Out variable.
+
 
     4. Asynchronous programming
     -----------------------------
@@ -424,7 +431,7 @@
         1. MVC 
         -------
             1. Http method verbs: HTTPGET, POST, PUT, DELETE, PATCH
-            2. Http Status code: 200 success, 201, 204, 302 found, 304 not modified, 400 bad request, 401 unauthorized, 403 forbidden, 404 not found, 405 method not allowed, 409 conflict, 429 too many request, 500 internal server , 503 forbidden 
+            2. Http Status code: 200 success, 201 created, 204 no content, 302 found, 304 not modified, 400 bad request, 401 unauthorized, 403 forbidden, 404 not found, 405 method not allowed, 409 conflict, 429 too many request, 500 internal server , 503 forbidden 
             3. Controller definition
             4. Register & Map controller
             5. Route
@@ -498,7 +505,7 @@
         12. LaunchSettings
         13. .csproj & .sln file 
         14. Query vs Path Parameter 
-        15. 3rd party API call  .. httpClient
+        15. 3rd party API call  .. httpClient, servicebus
         16. Standardize Error Response - ProblemDetails
 
     2. Entity Framework

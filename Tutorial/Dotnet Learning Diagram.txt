@@ -263,6 +263,7 @@ HttpClient vs HtppClientFactory
     2. REDIS
         1. Caching the Database 
         what kind of data should be cached? https://learn.microsoft.com/en-us/aspnet/core/performance/caching/overview?view=aspnetcore-10.0
+        2. cache stampede protection
 
     3. Database 
     4. Polling -- learn 
