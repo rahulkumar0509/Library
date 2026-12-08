@@ -16,6 +16,7 @@ Gang of 4 is basically 4 scientists have defined 23 design pattern whican can be
         so Payment service should not directly create the different payment method class and call the pay.
         Instead Controller will call the PaymentFactory class which returns IPayment instance.
         PaymentFactory will have GetPaymentService => type == 'UPI' then new UpiPaymentService();
+
         UpiPaymentService implements IPaymentService having void pay() method.
         
         For this we need Interface for the actual task, like IPaymentService.
@@ -219,7 +220,7 @@ Gang of 4 is basically 4 scientists have defined 23 design pattern whican can be
             }
         
         uses
-        -------
+        -----------
             IPaymentStrategy payment = new CreditCardPayment();
             ShoppingCart cart = new ShoppingCart(payment);
             cart.Checkout(500);
@@ -230,7 +231,7 @@ Gang of 4 is basically 4 scientists have defined 23 design pattern whican can be
     The Observer Pattern is a behavioral design pattern where one object (the Subject) automatically notifies multiple 
     dependent objects (Observers) whenever its state changes.
 
-    Youtube Subscription-> send video upload alerts to all Subscrbers.
+    Youtube Subscription-> send video upload alerts to all Subscribers.
 
 
         // ---------------Observer Interface----------------

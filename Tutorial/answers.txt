@@ -456,7 +456,7 @@
                 1. Adapter 
                 2. Repository
                 3. Decorator, facade, Proxy 
-            3. Behavioral pattern
+            3. Behavioral pattern 
                 1. Chain of responsibility 
                 2. unit of work
             4. Gang of 4  - https://www.geeksforgeeks.org/system-design/gang-of-four-gof-design-patterns/
@@ -558,8 +558,8 @@
         3. Method Injection
         4. Define your own Dependency Injection
     10. SOLID principle
-        single reponsibility principle
-        open closed principle - inheritance.
+        s - single reponsibility principle
+        o - open closed principle - inheritance.
         l - liskov principle : parent class object should be replacebale by child class object, 
         i - interface seggregateion
         d - Dependency inversion // Dependency injection, lifetime. 
@@ -706,6 +706,7 @@
         Partition technique
         Where should be used first before any manipulation.
         Read replica DB
+        Use .AsNoTracking() for read queries
         Primary DB
 
 6. Unit Testing

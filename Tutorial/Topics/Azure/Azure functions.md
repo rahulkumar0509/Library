@@ -32,6 +32,12 @@ Created:
 ```
 Function App:
 abctestfunc
+
+
+mkdir function-app
+cd function-app
+func init --worker-runtime dotnet-isolated --target-framework net10.0
+func new --template "HTTP trigger" --name HelloFunction
 ```
 
 ---
@@ -70,6 +76,11 @@ Offline-message-function
 # 2.1 Install Azure function tool in local
  * sudo npm install -g azure-functions-core-tools@4 --unsafe-perm true    
  * func new (to create new function)
+ to run in local:
+  npm install -g azurite
+  azurite --silent --location ./azurite-data --debug ./azurite-debug.log
+
+  and then run dotnet run to start the azure function.
 
 
 # 3. HTTP Trigger Function

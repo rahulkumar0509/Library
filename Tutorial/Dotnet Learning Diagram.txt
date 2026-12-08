@@ -31,9 +31,9 @@ HttpClient vs HtppClientFactory
 
 
     2. C# OOP
-    -----------
+    -------------
         1. Class & Objects
-        --------------------
+        ----------------------
             1. Partial class
             2. Methods
             3. Constructor
@@ -45,11 +45,12 @@ HttpClient vs HtppClientFactory
             5. Access Modifier
                 private protected(AND), protected internal(OR)
         2. Static
-        -----------
+        ------------
             1. Static class
             2. Static member
             3. Static methods
         3. Interface
+        ----------------
 
         4. Inheritance
         ----------------
@@ -312,5 +313,29 @@ HttpClient vs HtppClientFactory
 -----------------------------
     - User Authentication Jou
 
-
+8. High performance & low latency
+-----------------------------------
+    - Use Horizontal scaling
+    - Use caching
+    - Rate limiting
+    - DB optimization
+        - create index on most used columns
+        - Use .AsNoTracking for read queries
+        - Database Sharding 
+    - Use Microservices
+        - clean architechcture
+        - Service Bus 
+    - Azure function
+    - CQRS pattern
+        - read replica 
+        - primary DB
+    - Background Service for bulk operation
+    - Pagination ,  .take, .skip 
+    - AKS using ACR 
+    - CDN for caching 
+    - Load balancer
+    - Use NoSql Db for non-relational data.
+    - Asynchronous Programming using async await 
+    - connection pooling
+    
 https://learn.microsoft.com/en-us/dotnet/csharp/
