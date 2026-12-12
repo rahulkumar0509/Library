@@ -267,7 +267,44 @@ HttpClient vs HtppClientFactory
         2. cache stampede protection
 
     3. Database 
-    4. Polling -- learn 
+    4. Polling
+        • Use IHttpClientFactory (Never new HttpClient()): Prevents socket exhaustion under frequent polling.
+        • Add Resilience (Microsoft.Extensions.Http.Resilience / Polly): Microservices have transient network blips. Configure retries with exponential backoff + jitter and circuit breakers so a slow target service doesn't crash your poller.
+        • Prevent Duplicate Polling (Leader Election / Distributed Lock): If you scale your polling microservice to 3 replicas in Kubernetes, all 3 will poll at the exact same time and process duplicate data unless you use a distributed lock (e.g., Redis RedLock, database row locking, or Kubernetes leader election).
+        • Idempotency: Ensure processing the same polled response twice doesn't create duplicate records or side effects.
+        • Rate Limiting & Backoff: If the target service returns 429 Too Many Requests or has no new data, dynamically increase your polling interval (backoff) to save CPU and network bandwidth.
+
+        public class OrderStatusPoller : BackgroundService
+        {
+            private readonly IHttpClientFactory _httpClientFactory;
+            private readonly ILogger<OrderStatusPoller> _logger;
+
+            public OrderStatusPoller(IHttpClientFactory httpClientFactory, ILogger<OrderStatusPoller> logger)
+            {
+                _httpClientFactory = httpClientFactory;
+                _logger = logger;
+            }
+
+            protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+            {
+                using var timer = new PeriodicTimer(TimeSpan.FromSeconds(5));
+
+                while (await timer.WaitForNextTickAsync(stoppingToken))
+                {
+                    try
+                    {
+                        var client = _httpClientFactory.CreateClient("PaymentService");
+                        var response = await client.GetFromJsonAsync<PaymentStatus>("/api/payments/pending", stoppingToken);
+                        // Process response...
+                    }
+                    catch (Exception ex) when (ex is not OperationCanceledException)
+                    {
+                        _logger.LogError(ex, "Polling failed; will retry on next tick.");
+                    }
+                }
+            }
+        }
+ 
     5. Event architechcture
     6. SignalR
     7. Websockets
@@ -275,7 +312,32 @@ HttpClient vs HtppClientFactory
     9. Lazy loading
     10. High Traffic & Spontaneous request 
     11. security in dot net application
-        1. SQL Injection and fix.
+        1. Authentication & Authorization
+            - Implement OAuth 2.0 and OpenID Connect (OIDC) using an established Identity Provider like Microsoft Entra ID or Auth0.
+            - Use Policy-Based Authorization: Avoid scattering role checks throughout controllers. Define reusable policies 
+                in Program.cs using claims and requirements, and apply a fallback policy (FallbackPolicy) so all endpoints 
+                require authentication by default unless marked [AllowAnonymous].
+        2. Transport & netwrok security
+            - Enforce HTTPS and HSTS: Enable app.UseHttpsRedirection() and app.UseHsts() in production to prevent protocol 
+                downgrade attacks and man-in-the-middle interception.
+            - Configure strict CORS: Never use AllowAnyOrigin() in production.
+        2. Input Validation
+            - Use DTOs (Data Transfer Objects): Never bind incoming JSON directly to your database entities. 
+                Map incoming data to dedicated DTOs to prevent over-posting (Mass Assignment) attacks.
+            - Prevent SQL Injection: Always use parameterized queries via Entity Framework Core or Dapper. Never concatenate user input into raw SQL strings 
+        3. Traffic & Abuse Prevention
+            - Implement Rate Limiting: Use ASP.NET Core’s built-in rate-limiting middleware (AddRateLimiter) to protect 
+                endpoints against brute-force logins, scraping, and Denial-of-Service (DoS) attacks.
+            - Limit Request Payload Size: Configure MaxRequestBodySize on Kestrel or use the [RequestSizeLimit] attribute 
+                on upload endpoints to prevent memory exhaustion attacks.
+        4. Secrets
+            - Never commit secrets: Keep connection strings, API keys, and signing keys out of appsettings.json and source control.
+            - Use Secure Vaults: Use dotnet user-secrets during local development, and rely on Azure Key Vault.
+        5. Error handling
+            - Hide stack traces in production: Use app.UseExceptionHandler() to return standardized Problem Details (RFC 7807 / RFC 9457) 
+            responses without leaking internal exception messages, stack traces, or database details.
+        6. Fix vulnerable dotnet packages. Turn on dependabot alerts. 
+
     12. Database optimization 
         1. Indexing
         2. Query optimization 

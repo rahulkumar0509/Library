@@ -178,6 +178,7 @@ What are extension methods in C#?
             {
                 return applicationBuilder.UseMiddleware<LibraryAuthorizationMiddleware>();
             }
+    }
 
 Object oriented Programming
 -------------------------------
@@ -242,7 +243,7 @@ Sealed class & Sealed emthod:
     Sealed method can only only be used for overridden method in derived class. just use keyword sealed. 
 
 Virtual method:
-    To oveeride a methodin derived class, the base class method must be defined as virtual. 
+    To oveeride a method in derived class, the base class method must be defined as virtual. 
 
 Boxing & Unboxing
     Converting value type data to reference type is called Boxing. e.g., int age = 20; Object obj = age;
@@ -256,7 +257,7 @@ Is and As operator
     here it will return speaker obj having name attribute.
 
 Nullable type
-    put ? as siffix of data type to define the value can be null;
+    put ? as suffix of data type to define the value can be null;
     int? age = null;
 
 Abstract Class 
@@ -264,7 +265,7 @@ Abstract Class
     Can not instantiated the class directly.
 
 C# abstract class uses over interface
------------------------------
+-------------------------------------------
     The primary advantage of an abstract class is its ability to provide a default implementation for some or all of its methods
     In C#, you would use an abstract class over an interface primarily when you want to provide a common base implementation for a group of closely 
     related classes, share state (fields), or add new functionality to the base without breaking existing derived classes. 
@@ -497,6 +498,9 @@ Parallelism in C#
             Console.WriteLine("All items processed.");
         }
     }
+
+Task vs. ValueTask
+-------------------------
 
 
 Anonymous method 

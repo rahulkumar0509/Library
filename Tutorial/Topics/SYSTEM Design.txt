@@ -1,3 +1,59 @@
+System design tradeoffs
+================================
+
+System design tradeoffs are deliberate choices where improving one quality—like speed, consistency, or scalability—forces you to compromise on another, such as cost, simplicity, or freshness. Because there is rarely a single "best" architecture, strong design comes down to picking the tradeoffs that match your workload, budget, and team.
+
+Data & Consistency
+---------------------------
+• Consistency vs. Availability (CAP / PACELC): During network issues, systems often choose between returning accurate, up-to-date data or staying responsive even if some data might be stale. Banking favors consistency; social feeds often favor availability.
+• Strong vs. Eventual Consistency: Strong consistency guarantees every read gets the latest write, usually at the cost of higher latency and coordination overhead. Eventual consistency improves speed and scale by letting replicas sync asynchronously, while risking temporary stale reads.
+• SQL vs. NoSQL: Relational databases excel at structured data, joins, and ACID transactions, while NoSQL options often trade strict relational structure or heavy joins for flexible schemas and easier horizontal scaling.
+• Normalization vs. Denormalization: Normalizing reduces duplicate data and keeps updates clean, whereas denormalizing duplicates data to speed up reads and avoid expensive joins.
+
+Scaling & Performance
+----------------------------
+• Vertical vs. Horizontal Scaling: Vertical scaling upgrades a single machine (simpler to start, but hits hardware limits and creates a single point of failure). Horizontal scaling adds more machines (scales much further, but adds distributed coordination and operational complexity).
+• Latency vs. Throughput: Latency is how fast a single request completes; throughput is how much total work the system handles over time. Batching or larger queues can boost throughput while sometimes increasing per-item latency.
+• Batch vs. Stream Processing: Batch jobs process big chunks of data on a schedule with high efficiency, while stream processing handles continuous events in near real time with more moving parts.
+• Cache Freshness vs. Speed/Cost: Caching speeds up reads and lowers database load, but introduces stale-data risks and cache-invalidation complexity.
+
+Architecture & Communication
+---------------------------------
+• Monolith vs. Microservices: A monolith keeps deployment and local debugging simpler early on, while microservices allow independent scaling and team autonomy at the cost of network overhead and distributed debugging.
+• Stateless vs. Stateful: Stateless services are easier to scale and replace behind load balancers, while stateful services keep session or connection context in memory for faster local interaction.
+• Synchronous vs. Asynchronous: Sync calls are simple to reason about because the caller waits for a response; async workflows (like queues or events) decouple services and absorb traffic spikes, though they add eventual flows and error-handling complexity.
+• REST vs. GraphQL / WebSockets: REST offers predictable caching and simple conventions, GraphQL lets clients shape exact payloads at the cost of query complexity, and WebSockets support persistent two-way updates compared to polling.
+
+Cost & Delivery
+----------------------------
+• Performance/Reliability vs. Cost: Higher redundancy, multi-region replication, and over-provisioned compute improve uptime and speed, but raise cloud bills and maintenance effort.
+• Speed to Market vs. Maintainability: Shipping fast with simpler shortcuts helps validate a product early, while paying down technical debt later keeps the codebase easier to evolve
+
+
+
+why to use monolithic over Microservice
+===========================================
+• Faster start & lower upfront cost: One codebase and one deployment unit mean less infrastructure setup, fewer pipelines, and quicker time to market.
+• Simpler debugging & testing: Components talk via in-process function or method calls rather than network requests, with centralized logs and easier end-to-end testing.
+• Lower latency & fewer network failures: Avoiding inter-service network hops removes serialization overhead, network delays, and partial-failure headaches.
+• Easier data consistency: A shared database or unified transaction boundary makes ACID transactions straightforward compared to managing distributed data and eventual consistency.
+• Less operational & team overhead: Small teams don't get bogged down managing dozens of repositories, service discovery, API gateways, or complex deployment coordination
+
+why to use Microservice over monolithic
+============================================
+• Targeted scaling: You can scale just the busy parts (like checkout or search) instead of cloning the entire app, which can save money on cloud compute.
+• Independent deployments: Teams can push updates or fixes to one service without rebuilding and redeploying everything else.
+• Team autonomy: Larger engineering groups can own separate services and work in parallel with fewer merge conflicts or release bottlenecks.
+• Better fault isolation: If one service crashes or slows down, the rest of the app can keep running if designed with proper fallbacks.
+• Tech stack flexibility: Teams can pick the right language or database for a specific job—like Python for data/AI tasks or Go for high-throughput services—rather than forcing everything into one stack
+
+
+DB sharding algorithm
+=========================
+Database sharding algorithms are rules that determine how rows of a large dataset are horizontally partitioned and 
+routed across multiple independent database servers (shards) using a specific column called a shard key.
+
+
 
                                                 High Level Design
 ====================================================================================================================
@@ -78,6 +134,7 @@ When to use NoSQL DB:
     queries and long-term storage without slowing down the primary checkout flow.
 
 Idempotency to handle duplicaste orders
+Idempotency Keys: Every submission generates a client-side UUID (X-Idempotency-Key), preventing duplicate check-ins if a patient taps "Submit" multiple times or reconnects mid-flight.
 
 OSI Model
 ---------------

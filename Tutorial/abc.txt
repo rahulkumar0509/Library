@@ -1,0 +1,59 @@
+
+Altimetrik Interview Questions:
+
+1. What are microservices? How does they bring efficiency over monolithic?
+    When scaling the application you need microservice. 
+    with microservices, now multiple team can work on different services. 
+    the particular service which getting used more can have multiple server.
+    we can define event architecture which will improve the performance. 
+    Each service will have their own database so load on whole db also reduced.
+2. Implement a API kind of for below scenario:
+	In google doc we use concurrent edit feature, design an API spec for this.
+    [HttpPut("document/edit")]
+    public IActionResult editDocument(DocEditInfo doc){
+        var user = doc.editeBy;
+        var doc = doc.Document;
+        updateDocEditHistoryTable(user, doc);
+    }
+
+3. Authentication and Authorization? How does it work?
+   you implemented your own code or use third party?
+
+   We are using Azure identity provider for Authentication and defined our own user role which get used for authorization.
+   For roles, we have implemented IClaimsPrincipal.
+4. What is containerization?
+    containerization means binding the code with runtime environments so it can work and behave same for all machines.
+5. How to make your service hosted is available in all regions?
+    may be multi region cluster.
+6. How to scale your service?
+    Vertically - upgrade the server capability.
+    horizontally - add multiple server for the same service.
+7. When Object A holds a reference to Object B and Object B holds a reference back to Object A,
+   How do you garbage collect?
+8. Difference between semaphore and mutex?
+
+9. Can you explian locking in C#?
+    to stop a thread to perform some task or access the resource. 
+10. You have a database and you want to update a row. How do you block a row?
+BEGIN;
+
+SELECT *
+FROM orders
+WHERE id = 42
+FOR UPDATE;
+
+UPDATE orders
+SET status = 'shipped'
+WHERE id = 42;
+
+COMMIT;
+
+11. Do you have experience in handling multiple transactiions? How do you handle those transactions?
+
+12. What is dependency injection? write a sample code
+IPrint _print;
+public class Hello{
+    Hello(IPrint print){
+        _print = print;
+    }
+}

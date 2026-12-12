@@ -1,0 +1,70 @@
+Step 1. 
+=================================
+Define all tenant connection string in appsetting.json
+{
+  "Tenants": {
+    "tenant-a": "Server=localhost;Database=TenantA_Db;Trusted_Connection=True;TrustServerCertificate=True;",
+    "tenant-b": "Server=localhost;Database=TenantB_Db;Trusted_Connection=True;TrustServerCertificate=True;"
+  }
+}
+
+Step 2.
+================================
+Define TenantProvider
+
+public interface ITenantProvider
+{
+    string GetConnectionString();
+}
+
+public class TenantProvider(IHttpContextAccessor httpContextAccessor, IConfiguration configuration) : ITenantProvider
+{
+    public string GetConnectionString()
+    {
+        var tenantId = httpContextAccessor.HttpContext?.User.FindFirst("tenant_id")?.Value;
+
+        if (string.IsNullOrEmpty(tenantId))
+            throw new UnauthorizedAccessException("Missing X-Tenant-Id header.");
+
+        var connectionString = configuration.GetSection($"Tenants:{tenantId}").Value;
+
+        if (string.IsNullOrEmpty(connectionString))
+            throw new Exception($"Invalid tenant or missing connection string for '{tenantId}'.");
+
+        return connectionString;
+    }
+}
+
+Step 3.
+================================
+resolve db connection
+
+protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+{
+    if (!optionsBuilder.IsConfigured)
+    {
+        var connectionString = tenantProvider.GetConnectionString();
+
+        optionsBuilder.UseSqlServer(connectionString);
+    }
+}
+
+
+Step 4.
+==============================
+Register the tenant provider and IHttpContextAccessor
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ITenantProvider, TenantProvider>();
+builder.Services.AddDbContext<AppDbContext>();
+
+var app = builder.Build();
+
+app.MapGet("/products", async (AppDbContext db) => 
+{
+    return await db.Products.ToListAsync();
+});
+
+app.Run();

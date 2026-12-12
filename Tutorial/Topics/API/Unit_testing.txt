@@ -1,3 +1,27 @@
+For business logic, Use Moq
+---------------------------------
+[Fact]
+    public void GetWelcomeMessage_ExistingUser_ReturnsPersonalizedGreeting()
+    {
+        // 1. Arrange: Create the mock and define its behavior
+        var mockRepo = new Mock<IUserRepository>();
+        mockRepo.Setup(repo => repo.GetUserNameById(1))
+                .Returns("Alice");
+
+        // Pass mockRepo.Object as the dependency
+        var service = new UserService(mockRepo.Object);
+
+        // 2. Act: Run the method you want to test
+        var result = service.GetWelcomeMessage(1);
+
+        // 3. Assert: Verify the output and ensure the dependency was called
+        Assert.Equal("Welcome, Alice!", result);
+        mockRepo.Verify(repo => repo.GetUserNameById(1), Times.Once);
+    }
+
+
+For database call, use EF core InMemory
+------------------------------------------------
 Step 1: Create test project. It should be new dotnet project under same solution.
 
 Folder structure: 

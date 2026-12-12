@@ -12,6 +12,24 @@ Core Concepts:
 6. Queue
 
 7. Priority Queue
+    var pq = new PriorityQueue<string, int>();
+    // Add items with associated priorities
+    pq.Enqueue("Low priority task", 3);
+    pq.Enqueue("Urgent task", 1);
+    pq.Enqueue("Medium task", 2);
+
+    // Peek at the next item without removing it
+    if (pq.TryPeek(out string nextTask, out int nextPriority))
+    {
+        Console.WriteLine($"Up next: {nextTask} (Priority: {nextPriority})");
+    }
+
+    // Dequeue items in priority order (lowest value first)
+    while (pq.TryDequeue(out string task, out int priority))
+    {
+        Console.WriteLine($"Processing: {task} (Priority: {priority})");
+    }
+
 
 8. Searching Binary Search
 
