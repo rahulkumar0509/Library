@@ -1,0 +1,15 @@
+the nonprofit acts as the middleman that helps citizens qualify for and receive government aid, using CaseWorthy to manage that process.
+In the US health and human services system, the government rarely hands out housing vouchers, utility assistance, or food grants directly to individuals. Instead, the government gives large grants to local nonprofits and community agencies to distribute that aid on the ground.
+
+1. What the Project Is
+
+CaseWorthy Insights is a reporting system built for nonprofits and social service organizations—like homeless shelters, food banks, and job training centers. Usually, when a person gets help from different departments in a nonprofit, their information gets stuck in separate computer systems or messy spreadsheets. This project brings all of that scattered information together into one clean dashboard. It helps staff see the big picture of how their programs are performing without needing technical skills or spending weeks manually counting numbers.
+
+2. End-to-End User Journey
+
+The journey starts when a person visits a nonprofit asking for help—for example, needing emergency housing. A caseworker sits down with them, enters their basic details into the main CaseWorthy system, and sets up a support plan. As that person receives services—like a shelter bed, meal vouchers, or a referral to a job coach—the staff logs those updates in the system. In the background, CaseWorthy Insights automatically pulls all those updates together so a manager can log in, see how many people were helped that month, check who still needs follow-up, and download a clean report to send to the government or donors who fund the nonprofit.
+
+Roles & responsibility
+===============================
+Worked as Dotnet full stack developer and written API to fetch the user data and reports.
+Public Report, Private reports, Published reports. 

@@ -76,7 +76,9 @@ builder.Services.AddProblemDetails(); // It works as fallback plan for UseExcept
 builder.Services.AddExceptionHandler<LibraryExceptionHandler>();
 
 // DbContext registration
-builder.Services.AddDbContext<LibraryDbContext>(option=>option.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+builder.Services.AddDbContext<LibraryDbContext>(option=>
+    option.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"))
+);
 
 // In-memory caching
 builder.Services.AddMemoryCache();
@@ -139,7 +141,7 @@ if (app.Environment.IsDevelopment())
 //     Console.WriteLine(JsonSerializer.Serialize(header).ToString());
 //     await next(context);
 // });
-// app.UseCors("AngularApp");
+app.UseCors("AngularApp");
 app.UseExceptionHandler(); // Must add .AddProblemDetails()
 app.UseHttpsRedirection();
 app.MapControllers();

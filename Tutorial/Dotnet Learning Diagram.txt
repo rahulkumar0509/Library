@@ -11,7 +11,7 @@ HttpClient vs HtppClientFactory
         3. compiler & running environments.
         4. Primitive & Non-primitive data types
         5. Loops, Conditions, Functions, Methods
-        6. List & ArrayList, Generic Collections
+        6. List & ArrayList, Dictionary, Stack, Queue, PriorityQueue.
         7. Garbage Collections
         8. Task & Thread 
         9. CONST, Readonly, Is , As operator
@@ -51,6 +51,8 @@ HttpClient vs HtppClientFactory
             3. Static methods
         3. Interface
         ----------------
+            why Interface 
+            why Abstract class over Interface.
 
         4. Inheritance
         ----------------
@@ -62,8 +64,9 @@ HttpClient vs HtppClientFactory
             6. override methods
         5. Encapsulation
         6. Abstraction
-        7. Extension methods // this 
+        7. Extension methods //  
         8. method hiding new keyword // 
+
     3. C# Console application
     --------------------------
         1. ref, In & out operator //
@@ -78,6 +81,7 @@ HttpClient vs HtppClientFactory
     ------------------
         1. Define Thread
         2. Multiple threading
+
     6. Delegates & Events
 
 2. Framework
@@ -149,6 +153,7 @@ HttpClient vs HtppClientFactory
             Both of these mechanisms force asynchronous code to run synchronously by freezing the executing thread until the background work completes. 
             In a modern web application, doing this can trigger thread starvation or severe performance bottlenecks. 
             Instead, you should always use the async and await keywords.
+        18. Exception filter vs Exception middleware.
 
     2. Entity Framework
     -------------------------
@@ -156,7 +161,41 @@ HttpClient vs HtppClientFactory
         2. OnModelCreating
         3. AddAsync, FindAsync, Remove, SavechangesAsync, ExecuteUpdate, Update, SetValues, AnyAsync, FirstOrDefault
         4. Migrations
-        5. 
+        5. N+1 Query problem
+            For example, if you fetch 100 blog posts (1 query) and then loop through them to fetch each post's comments (100 queries), your application executes 101 queries instead of one or two
+
+                // 1 Query: Fetches all blogs
+                var blogs = await context.Blogs.ToListAsync();
+
+                foreach (var blog in blogs)
+                {
+                    // N Queries: If Lazy Loading is enabled, accessing .Posts triggers 
+                    // a separate SQL query on every single iteration!
+                    Console.WriteLine($"{blog.Url} has {blog.Posts.Count} posts.");
+                }
+            
+
+                1. Eager Loading with .Include() and .ThenInclude()
+
+                    Use .Include() to tell EF Core to fetch related entities upfront using a SQL JOIN. Use .ThenInclude() for nested relationships.
+
+                    // Executes a single SQL query with a LEFT JOIN
+                    var blogs = await context.Blogs
+                        .Include(b => b.Posts)
+                            .ThenInclude(p => p.Comments)
+                        .ToListAsync();
+                
+                2. Split Queries for Multiple Collections (.AsSplitQuery())
+
+                    When including multiple collection navigations (e.g., a blog's Posts and Contributors), a single JOIN can cause a "Cartesian explosion" (massive duplicate data). Use .AsSplitQuery() so EF Core runs 1 query per table instead of 1 giant query or N+1 queries.
+
+                    // Executes 3 clean queries total (Blogs, Posts, Contributors), regardless of record count
+                    var blogs = await context.Blogs
+                        .Include(b => b.Posts)
+                        .Include(b => b.Contributors)
+                        .AsSplitQuery()
+                        .ToListAsync();
+                3. Projection with .Select() (Best for Read-Only Data)
 
     3. Dapper
     
@@ -211,7 +250,7 @@ HttpClient vs HtppClientFactory
         4. Define your own Dependency Injection
     10. SOLID principle
     11. ADO .Net
-    12. Fluent Validation
+    12. Fluent API Validation
 
 3. SQL
 --------------------
@@ -238,7 +277,9 @@ HttpClient vs HtppClientFactory
     9. View 
     10. GroupBy, Like, Aggregate
     11. Temporary Table @, @@, CTE 
-    12. CURSOR
+    12. Window function
+    13. CURSOR
+    14. Lock table row.
 
 4. Deployment
 ----------------------
@@ -311,41 +352,14 @@ HttpClient vs HtppClientFactory
     8. Message Queue, Pub/Sub. -- learn
     9. Lazy loading
     10. High Traffic & Spontaneous request 
-    11. security in dot net application
-        1. Authentication & Authorization
-            - Implement OAuth 2.0 and OpenID Connect (OIDC) using an established Identity Provider like Microsoft Entra ID or Auth0.
-            - Use Policy-Based Authorization: Avoid scattering role checks throughout controllers. Define reusable policies 
-                in Program.cs using claims and requirements, and apply a fallback policy (FallbackPolicy) so all endpoints 
-                require authentication by default unless marked [AllowAnonymous].
-        2. Transport & netwrok security
-            - Enforce HTTPS and HSTS: Enable app.UseHttpsRedirection() and app.UseHsts() in production to prevent protocol 
-                downgrade attacks and man-in-the-middle interception.
-            - Configure strict CORS: Never use AllowAnyOrigin() in production.
-        2. Input Validation
-            - Use DTOs (Data Transfer Objects): Never bind incoming JSON directly to your database entities. 
-                Map incoming data to dedicated DTOs to prevent over-posting (Mass Assignment) attacks.
-            - Prevent SQL Injection: Always use parameterized queries via Entity Framework Core or Dapper. Never concatenate user input into raw SQL strings 
-        3. Traffic & Abuse Prevention
-            - Implement Rate Limiting: Use ASP.NET Core’s built-in rate-limiting middleware (AddRateLimiter) to protect 
-                endpoints against brute-force logins, scraping, and Denial-of-Service (DoS) attacks.
-            - Limit Request Payload Size: Configure MaxRequestBodySize on Kestrel or use the [RequestSizeLimit] attribute 
-                on upload endpoints to prevent memory exhaustion attacks.
-        4. Secrets
-            - Never commit secrets: Keep connection strings, API keys, and signing keys out of appsettings.json and source control.
-            - Use Secure Vaults: Use dotnet user-secrets during local development, and rely on Azure Key Vault.
-        5. Error handling
-            - Hide stack traces in production: Use app.UseExceptionHandler() to return standardized Problem Details (RFC 7807 / RFC 9457) 
-            responses without leaking internal exception messages, stack traces, or database details.
-        6. Fix vulnerable dotnet packages. Turn on dependabot alerts. 
-
-    12. Database optimization 
+    11. Database optimization 
         1. Indexing
         2. Query optimization 
         3. Database scaling
             - Vertical - Add more CPU & RAM
             - Horizontal: Add more database Server. 
         4. Backup & disaster Management
-    13. CQRS pattern:
+    12. CQRS pattern:
         Why Read Queries are Cheaper than Writes
             A read query is less resource-intensive because it only retrieves data, whereas a write query must actively change the state of the database. 
 
@@ -367,13 +381,25 @@ HttpClient vs HtppClientFactory
         while write DB we can use PostgRES SQL.
 
     How is postgres fater then sql server?
+
+    13. Low level design 
+        - class diagram
+        - sequence diagram
+        - class relationship.
+    
+    14. System design tradeoffs.
+
 6. Unit Testing
 -----------------------
 - basics 
 
 7. Azure Services
 -----------------------------
-    - User Authentication Jou
+    - User Authentication Journey
+    - Azure function
+    - Azure service Bus 
+    - Mnaged Identity
+    - Azure key vault 
 
 8. High performance & low latency
 -----------------------------------
@@ -400,4 +426,33 @@ HttpClient vs HtppClientFactory
     - Asynchronous Programming using async await 
     - connection pooling
     
+9. Dotnet security
+---------------------------
+    Security in dot net application
+        1. Authentication & Authorization
+            - Implement OAuth 2.0 and OpenID Connect (OIDC) using an established Identity Provider like Microsoft Entra ID or Auth0.
+            - Use Policy-Based Authorization: Avoid scattering role checks throughout controllers. Define reusable policies 
+                in Program.cs using claims and requirements, and apply a fallback policy (FallbackPolicy) so all endpoints 
+                require authentication by default unless marked [AllowAnonymous].
+        2. Transport & netwrok security
+            - Enforce HTTPS and HSTS: Enable app.UseHttpsRedirection() and app.UseHsts() in production to prevent protocol 
+                downgrade attacks and man-in-the-middle interception.
+            - Configure strict CORS: Never use AllowAnyOrigin() in production.
+        2. Input Validation
+            - Use DTOs (Data Transfer Objects): Never bind incoming JSON directly to your database entities. 
+                Map incoming data to dedicated DTOs to prevent over-posting (Mass Assignment) attacks.
+            - Prevent SQL Injection: Always use parameterized queries via Entity Framework Core or Dapper. Never concatenate user input into raw SQL strings 
+        3. Traffic & Abuse Prevention
+            - Implement Rate Limiting: Use ASP.NET Core’s built-in rate-limiting middleware (AddRateLimiter) to protect 
+                endpoints against brute-force logins, scraping, and Denial-of-Service (DoS) attacks.
+            - Limit Request Payload Size: Configure MaxRequestBodySize on Kestrel or use the [RequestSizeLimit] attribute 
+                on upload endpoints to prevent memory exhaustion attacks.
+        4. Secrets
+            - Never commit secrets: Keep connection strings, API keys, and signing keys out of appsettings.json and source control.
+            - Use Secure Vaults: Use dotnet user-secrets during local development, and rely on Azure Key Vault.
+        5. Error handling
+            - Hide stack traces in production: Use app.UseExceptionHandler() to return standardized Problem Details (RFC 7807 / RFC 9457) 
+            responses without leaking internal exception messages, stack traces, or database details.
+        6. Fix vulnerable dotnet packages. Turn on dependabot alerts. 
+
 https://learn.microsoft.com/en-us/dotnet/csharp/

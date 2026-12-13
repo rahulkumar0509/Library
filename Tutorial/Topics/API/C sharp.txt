@@ -26,7 +26,7 @@ What is Method Injection in Controller and how does it differ from constructor i
 
 CLR:
     To run c sharp code we require CLR common language runtime virtual machine component of .net enviroment.
-    Basically it provides the enviroement for dot net code to run smoothly and other services like thread Management, memory Management etc.
+    Basically it provides the enviroement for dot net code to run smoothly and other services like thread Management, memory Management, garbage collection etc.
 
 CONST & READONLY
 ------------------

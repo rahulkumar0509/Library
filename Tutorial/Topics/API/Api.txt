@@ -1,42 +1,196 @@
-1. Authentication & Authorization
-    - role based claims
-    - policy based claims
+1. API Versioning
+====================================
+    We need below 2 package:
 
-17. API lifecycle 
-Health Check endpoint 
-Controller filter vs middleware 
-Minimal API
-Model and data annotation
-Dapper 
-Serilog file writing 
-CORS policy 
-Controller API    
-conection string
-Controller & Service registration
-Http method verbs & path vs query parameter.
-lazy loading vs early loading 
-Global exception handling middleware
-Authorization middleware
-HttpPatch Doc 
+        1. Asp.Versioning.Mvc package
+        2. Asp.Versioning.Mvc.ApiExplorer // for Swagger
 
-1. All http verbs and their difference: GET, POST, PUT, DELETE, PATCH & OPTIONS
-2. Query vs path parameter: 
-3. Controller helper meethod for return: OK(), NotFound(), BadRequest(), NoContent(), Conflict(), REdirect()
-4. FromBody, FromQuery, FromRoute, FromForm, FromHeader
-5. Read Headers: Request.Headers
-6. Read Authorization : Token
-7. [Authorize], [ApiController], [Route("/api/[controller]")], [EnableCors("name")],
-8. SeriLog, Logger
-9. Statuc code: 200, 404, etc
-10. REST vs SOAP definition
-11. WEB 2.0 vs 3.0
-12. HTTPS vs HTTP
-13. API lifecycle : 
-14. Eager Loading vs Lazy loading in entity framework and dapper
-15. how to get only 50 records from table in entity framework
-16. How to implement pagination in EF core and dapper 
-17. Validation on Model : Data annotation, Create validation class using Fluent Validator.
-18. Filter vs Middleware Resource filter 
-19. Return all response in particular format.
-20. Image upload in Database, and response it. how to use Base64 string. 
-21. ADO.net vs Entity Framework vs Dapper.
+    in program.cs
+    -------------------------
+        builder.Services.AddVersioning(option=>{
+            option.DefaulApiVersion = new ApiVersion(1);
+            option.ReportApiversion = true;
+            option.AssumeDefaultApiVersionWhenUnspecified = true;
+            option.ApiVersionReader = new UrlSegmentApiVersionReader();
+        }).AddMvc().AddApiExplorer(option=>{
+            option.GroupNameFormat = "'v'V";
+            options.SubstituteApiVersionInUrl = true;
+        })
+
+    In controller=
+    ----------------------
+    [ApiVersion(1, Deprectaed = true)]
+    [ApiVersion(2)]
+    [ApiController]
+    [Route("Api/v{version:ApiVersion})]
+    public class UserController: ControllerBase{
+
+        [MapToApiVersion(2)]
+        [HttpGet("")]
+        pubic IActionResult GetUsers(){}
+    }
+
+2. UI to API Authentication
+===================================
+    Use MSAL library to acquireToken it will provide you the access token and refresh token.
+    And in UI, we can set timeout 
+
+3. API to API Authentication
+===================================
+
+    When Service A calls Service B using Managed Identity, there is no signed-in user in the loop (daemon/service-to-service flow). 
+    Instead of user scopes (access_as_user), Entra ID issues an app-only token containing App Roles (roles claim)  instead of delegated scopes (scp claim).
+    To make this work end-to-end, you need three steps: configure an App Role in Entra ID, acquire a Managed Identity 
+    token in Service A, and authorize that App Role in Service B.
+
+    1. Entra ID Setup (One-Time Configuration)
+
+        1. Enable Managed Identity on Service A: In the Azure Portal, go to Service A (App Service, Container App, AKS, or VM) → Identity → turn System-assigned status to On (copy the Object (principal) ID).
+        2. Create an App Role on Service B: Go to Microsoft Entra ID → App registrations → Service B → App roles → Create app role:
+            • Display name: Orders.Read.All (or Microservice.Access)
+            • Allowed member types: Applications (crucial—not Users/Groups)
+            • Value: Orders.Read.All
+        3. Assign the Role to Service A: Because the Azure Portal doesn't let you assign App Roles to Managed Identities via UI, run this one-time PowerShell or Azure CLI command:bash
+        # Get Service B's Enterprise App (Service Principal) Object ID and App Role ID
+        az ad sp show --id <SERVICE-B-CLIENT-ID> --query "{spId:id, appRoles:appRoles}"
+
+        # Assign the App Role to Service A's Managed Identity
+        az rest --method POST \
+        --uri "https://microsoft.com<SERVICE-A-MANAGED-IDENTITY-OBJECT-ID>/appRoleAssignments" \
+        --body "{\"principalId\": \"<SERVICE-A-MANAGED-IDENTITY-OBJECT-ID>\", \"resourceId\": \"<SERVICE-B-ENTERPRISE-APP-OBJECT-ID>\", \"appRoleId\": \"<APP-ROLE-ID>\"}"
+        Use code with caution.
+
+    2. Service A (Caller): Acquire Token & Call Service B
+
+        Use the Azure.Identity NuGet package (DefaultAzureCredential). It automatically uses Managed Identity when deployed to Azure, and falls back to your Visual Studio / Azure CLI login when running locally.
+
+        Step A: Create a DelegatingHandler to attach the token
+
+        csharp
+        using System.Net.Http.Headers;
+        using Azure.Core;
+        using Azure.Identity;
+
+        public class ManagedIdentityAuthHandler : DelegatingHandler
+        {
+            private readonly TokenCredential _credential;
+            private readonly string[] _scopes;
+
+            public ManagedIdentityAuthHandler(TokenCredential credential, string serviceBAudience)
+            {
+                _credential = credential;
+                // App-only tokens MUST use the /.default suffix
+                _scopes = new[] { $"{serviceBAudience}/.default" };
+            }
+
+            protected override async Task<HttpResponseMessage> SendAsync(
+                HttpRequestMessage request, CancellationToken cancellationToken)
+            {
+                // DefaultAzureCredential caches tokens automatically until near expiry
+                var token = await _credential.GetTokenAsync(
+                    new TokenRequestContext(_scopes), cancellationToken);
+
+                request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token.Token);
+                return await base.SendAsync(request, cancellationToken);
+            }
+        }
+        Use code with caution.
+
+        Step B: Register HttpClient in Service A's Program.cs
+
+        csharp
+        builder.Services.AddSingleton<TokenCredential>(new DefaultAzureCredential());
+
+        builder.Services.AddTransient(sp => new ManagedIdentityAuthHandler(
+            sp.GetRequiredService<TokenCredential>(),
+            builder.Configuration["ServiceB:Audience"]! // e.g., "api://<SERVICE-B-CLIENT-ID>"
+        ));
+
+        builder.Services.AddHttpClient("ServiceBClient", client =>
+        {
+            client.BaseAddress = new Uri(builder.Configuration["ServiceB:BaseUrl"]!);
+        })
+        .AddHttpMessageHandler();
+        Use code with caution.
+        (Tip: If you use a User-Assigned Managed Identity instead of System-Assigned, pass new DefaultAzureCredential(new DefaultAzureCredentialOptions { ManagedIdentityClientId = "<MANAGED-IDENTITY-CLIENT-ID>" }).)
+
+    3. Service B (Receiver): Validate the App Role
+
+        Service B keeps the exact same AddMicrosoftIdentityWebApi setup you already have. However, because Managed Identity tokens contain a roles claim instead of a scp claim:
+        • Do NOT use [RequiredScope("access_as_user")] on endpoints called by Service A—that will fail with 403 Forbidden because app-only tokens have no scp claim.
+        • Use [Authorize(Roles = "...")] (or a policy) instead:
+        csharp
+        [ApiController]
+        [Route("api/[controller]")]
+        public class InventoryController : ControllerBase
+        {
+            // Endpoint called ONLY by other microservices via Managed Identity
+            [HttpPost("reserve")]
+            [Authorize(Roles = "Orders.Read.All")]
+            public IActionResult ReserveStock()
+            {
+                return Ok();
+            }
+        }
+        Use code with caution.
+
+        Handling Endpoints Called by BOTH UI (Users) and Microservices
+
+        If the same endpoint needs to accept both user tokens (scp = access_as_user) and Managed Identity tokens (roles = Orders.Read.All), define a combined authorization policy in Service B's Program.cs:
+        csharp
+        builder.Services.AddAuthorization(options =>
+        {
+            options.AddPolicy("UserOrServicePolicy", policy =>
+            {
+                policy.RequireAuthenticatedUser();
+                policy.RequireAssertion(context =>
+                    context.User.HasClaim("scp", "access_as_user") ||
+                    context.User.HasClaim("http://microsoft.com", "Orders.Read.All") ||
+                    context.User.HasClaim("roles", "Orders.Read.All")
+                );
+            });
+        });
+        Use code with caution.
+        Then decorate the shared endpoint with [Authorize(Policy = "UserOrServicePolicy")].
+        (Also note: If you implemented IClaimsTransformation to sync users into your local DB, update it to check var oid = principal.FindFirstValue(ClaimConstants.Oid) and ensure principal.FindFirstValue("idtyp") != "app" so Managed Identity service principals don't get inserted into your Users table.)
+
+
+4. DbContextPool
+======================
+    Use EF Core DbContext Pooling when your application handles high requests-per-second (RPS) and executes fast, 
+    lightweight database queries where the cost of setting up the EF Core change tracker becomes a bottleneck.
+
+    builder.Services.AddDbContextPool<AppDbContext>(
+        options =>
+            options.UseSqlServer(builder.Configuration.GetConnectionString("Default")),
+            poolSize: 1024
+        ); // Default max pool size is 1024
+
+5. DbContextFactory
+========================
+    Use AddDbContextFactory whenever your code operates outside a standard ASP.NET Core HTTP request scope, 
+    or when you need to run multiple queries in parallel. 
+
+    Ideal for: Background services (IHostedService), Blazor Server components (which are long-lived), Singleton 
+    services, and Task.WhenAll parallel operations.
+
+    // Program.cs
+    builder.Services.AddDbContextFactory<AppDbContext>(options =>
+        options.UseSqlServer(builder.Configuration.GetConnectionString("Default")));
+
+    // ReportWorker.cs (Singleton / Background Service)
+    public class ReportWorker(IDbContextFactory<AppDbContext> contextFactory) : BackgroundService
+    {
+        protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+        {
+            // Manually create and dispose short-lived, isolated contexts
+            await using var context1 = await contextFactory.CreateDbContextAsync(stoppingToken);
+            await using var context2 = await contextFactory.CreateDbContextAsync(stoppingToken);
+
+            // Safe to run queries in parallel because each has its own DbContext
+            var usersTask = context1.Users.CountAsync(stoppingToken);
+            var ordersTask = context2.Orders.CountAsync(stoppingToken);
+
+            await Task.WhenAll(usersTask, ordersTask);
+        }
+    }

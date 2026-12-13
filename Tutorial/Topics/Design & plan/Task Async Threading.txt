@@ -1,27 +1,3 @@
-Async Await
-==============================
-Main thread - program executes
-
-.ToListAsync() // Async // Eager loading 
-
-IEnumerable<User> users = context.Users;
-users.find()
-
-
-ToListAsync() vs without ToList()
-=========================================
-1. When we want to execute the sql immediately and load the data into the memory.
-2. Make sure all the filters like .where, .take defined then after user .ToList().
-3. Without .ToList(), code will execute the sql multiple time if we are doing any operation on result.
-    // ❌ BAD: Hits the database three separate times
-    var query = db.Users.Where(u => u.IsActive);
-    var count = query.Count(); 
-    var first = query.First(); 
-
-
-4. When millions of recrds are there then dont use ToList() because everything will load into ram  and app becomes slow.
-5. Without toList if you perform .remove(), it will actually deletes the records from DB. so better use .ToListAsync() to do oepration in memory.
-
 
 Task<string> vs Task.Run()
 =========================================

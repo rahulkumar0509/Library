@@ -421,6 +421,33 @@
         CPU cores simultaneously. C# multithreading enables both.
 
     7. Delegates & Events
+        Delegates
+        --------------
+        delegates are used to pass methods as parameters, define endpoints, inject middleware, and decouple logic. Instead of relying solely on custom delegate types, modern .NET APIs primarily use built-in generic delegates like Func<>, Action<>, and RequestDelegate.
+
+        1. In Minimal APIs, every route handler (MapGet, MapPost, etc.) accepts a Delegate (often expressed as a lambda or method group).
+        // The lambda passed to MapGet is converted into a delegate
+            app.MapGet("/users/{id}", (int id, IUserService userService) => 
+            {
+                var user = userService.GetById(id);
+                return user is not null ? Results.Ok(user) : Results.NotFound();
+            });
+
+        2. ASP.NET Core's entire HTTP request pipeline is built on a specific delegate called RequestDelegate (Task RequestDelegate(HttpContext context)). Each middleware component receives the next delegate in the chain, allowing you to run logic before and after the endpoint executes.
+
+            app.Use(async (HttpContext context, RequestDelegate next) =>
+            {
+                // Logic before the API endpoint runs (e.g., logging, header checks)
+                Console.WriteLine($"Incoming request: {context.Request.Path}");
+
+                await next(context); // Invoke the next delegate in the pipeline
+
+                // Logic after the API endpoint runs
+                Console.WriteLine($"Response status: {context.Response.StatusCode}");
+            });
+
+        Events
+        ---------
 
 
 

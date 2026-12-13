@@ -4,7 +4,16 @@ Core Concepts:
 2. Array
 
 3. List
-
+    List<string> list = new List<string>();
+    list.Add("apple");
+    list.Remove(äpple");
+    list[0]
+    list.Where(d=>d=="apple")
+    list.FindFirstOrDefault(d=>d==äpple");
+    list.Select(d=>d.name).ToList();
+    list.Find(d=>d.name="apple");
+    list.FindAll(d=>d.name="apple")
+    list.FindIndex(d=>d.name="apple")
 4. ArrayList
 
 5. Stack

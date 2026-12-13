@@ -166,6 +166,9 @@ Gang of 4 is basically 4 scientists have defined 23 design pattern whican can be
         next time you want to change the payment Methdod just change the facade class.
     3. Repository pattern
         not gang of four pattern.
+    
+    4. Decorator design pattern.
+        
                 
 3. Behavioural
     1. Strategy pattern 
